@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {valid} from './server.mjs';
+test('validates conversation contract',()=>{assert.ok(valid([{role:'user',content:'Hello'}]));for(const m of [null,[],[null],[{role:'system',content:'Hello'}],[{role:'user',content:' '}],[{role:'user',content:'a'.repeat(16001)}]])assert.ok(!valid(m))});
+import {createAccess} from './access.mjs';
+test('workspace gate rejects missing and wrong credentials',()=>{const gate=createAccess('secret');assert.equal(gate.authorized(undefined),false);assert.equal(gate.authorized('Basic '+Buffer.from('workspace:wrong').toString('base64')),false);assert.equal(gate.authorized('Basic '+Buffer.from('workspace:secret').toString('base64')),true)});
+test('provider quota resets after the window',()=>{let now=100;const gate=createAccess('secret',{limit:2,windowMs:10,now:()=>now});assert.equal(gate.take(),true);assert.equal(gate.take(),true);assert.equal(gate.take(),false);now+=10;assert.equal(gate.take(),true)});
